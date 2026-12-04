@@ -41,3 +41,6 @@ CLAUDE.md
 
 # 로컬 개발 서버 실행 설정
 .claude/launch.json
+
+# Prisma가 만드는 클라이언트 코드
+apps/server/src/generated/
