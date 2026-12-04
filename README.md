@@ -22,7 +22,68 @@
 
 ## 로컬 실행
 
-> 모노레포 세팅 후 추가 예정
+### 필요한 도구
+
+| 도구 | 버전 | 비고 |
+|---|---|---|
+| Node.js | 22 이상 (권장 24) | `.nvmrc` 참고 |
+| pnpm | 12.16.1 | `corepack enable pnpm`으로 설치 |
+| Docker Desktop | 최신 | 로컬 Postgres·Redis 실행용 |
+
+### 처음 한 번
+
+```bash
+# 1. 라이브러리 설치 (Prisma 클라이언트도 함께 생성됨)
+pnpm install
+
+# 2. 서버 환경변수 파일 만들기
+cp apps/server/.env.example apps/server/.env
+
+# 3. DB 띄우기
+docker compose up -d
+
+# 4. DB 테이블 만들기
+pnpm --filter @mangkkoland/server db:migrate
+```
+
+### 실행
+
+```bash
+pnpm dev
+```
+
+| 주소 | 내용 |
+|---|---|
+| http://localhost:5173 | 게임 화면 (클라이언트) |
+| http://localhost:2567/health | 서버·DB 상태 확인 |
+
+끄기: 터미널에서 `Ctrl + C`, DB는 `docker compose down`
+
+### 자주 쓰는 명령어
+
+| 명령어 | 설명 |
+|---|---|
+| `pnpm dev` | 클라이언트·서버 동시 실행 |
+| `pnpm typecheck` | 전체 타입 검사 |
+| `pnpm --filter @mangkkoland/server db:migrate` | 스키마 변경을 DB에 반영 |
+| `pnpm --filter @mangkkoland/server db:studio` | 브라우저에서 DB 데이터 보기 |
+
+## 폴더 구조
+
+```
+mangkkoland/
+├─ apps/
+│  ├─ client/           # 게임 화면 (Phaser + React + Vite)
+│  │  └─ src/game/      #   Phaser 씬, 게임 설정
+│  └─ server/           # 실시간·API 서버 (Colyseus + Express)
+│     ├─ prisma/        #   DB 스키마, 마이그레이션
+│     └─ src/rooms/     #   Colyseus 방 (ParkRoom 등)
+├─ packages/
+│  └─ shared/           # 클라이언트·서버 공용 코드 (타입, 상수)
+├─ art/                 # 스프라이트 시안 등 원본 에셋
+├─ docker-compose.yml   # 로컬 Postgres·Redis
+└─ pnpm-workspace.yaml  # 모노레포 패키지 목록
+```
 
 ## 기여 방법
 
