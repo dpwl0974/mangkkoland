@@ -1,5 +1,6 @@
 import { defineRoom, defineServer, logger } from '@colyseus/core';
 import { WebSocketTransport } from '@colyseus/ws-transport';
+import { isDbReady } from './db';
 import { ParkRoom } from './rooms/ParkRoom';
 
 const port = Number(process.env.PORT ?? 2567);
@@ -12,8 +13,8 @@ const server = defineServer({
     park: defineRoom(ParkRoom),
   },
   express: (app) => {
-    app.get('/health', (_req, res) => {
-      res.json({ status: 'ok' });
+    app.get('/health', async (_req, res) => {
+      res.json({ status: 'ok', db: (await isDbReady()) ? 'ok' : 'down' });
     });
   },
 });
