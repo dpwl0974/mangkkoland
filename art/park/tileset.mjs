@@ -1,10 +1,8 @@
 // 공원 타일셋(32×32, 8열)을 그려 PNG로 저장한다.
 // 실행: node art/park/tileset.mjs
 import { Buffer } from 'node:buffer';
-import { mkdirSync, writeFileSync } from 'node:fs';
-import { dirname } from 'node:path';
 import { fileURLToPath, URL } from 'node:url';
-import { crc32, deflateSync } from 'node:zlib';
+import { writePng } from '../lib/png.mjs';
 
 const T = 32;
 const COLS = 8;
@@ -73,11 +71,7 @@ function canvas(tile, w = T, h = T) {
   return { set, rect };
 }
 
-const tuft = (c, x, y, hex) => [
-  c.set(x, y, hex),
-  c.set(x + 1, y + 1, hex),
-  c.set(x + 2, y, hex),
-];
+const tuft = (c, x, y, hex) => [c.set(x, y, hex), c.set(x + 1, y + 1, hex), c.set(x + 2, y, hex)];
 
 function grass(tile, tufts) {
   const c = canvas(tile);
@@ -386,30 +380,4 @@ function tree(tile, tone) {
 tree(48, GREEN);
 tree(51, PINK);
 
-// ── PNG 저장 ──
-function chunk(type, data) {
-  const body = Buffer.concat([Buffer.from(type), data]);
-  const out = Buffer.alloc(body.length + 8);
-  out.writeUInt32BE(data.length, 0);
-  body.copy(out, 4);
-  out.writeUInt32BE(crc32(body), body.length + 4);
-  return out;
-}
-
-const head = Buffer.alloc(13);
-head.writeUInt32BE(W, 0);
-head.writeUInt32BE(H, 4);
-head.set([8, 6, 0, 0, 0], 8);
-const raw = Buffer.alloc((W * 4 + 1) * H);
-for (let y = 0; y < H; y++) px.copy(raw, y * (W * 4 + 1) + 1, y * W * 4, (y + 1) * W * 4);
-
-mkdirSync(dirname(OUT), { recursive: true });
-writeFileSync(
-  OUT,
-  Buffer.concat([
-    Buffer.from('89504e470d0a1a0a', 'hex'),
-    chunk('IHDR', head),
-    chunk('IDAT', deflateSync(raw)),
-    chunk('IEND', Buffer.alloc(0)),
-  ]),
-);
+writePng(OUT, W, H, px);
