@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { GAME_HEIGHT, GAME_WIDTH } from './constants';
+import { LoadingScene } from './scenes/LoadingScene';
 import { ParkScene } from './scenes/ParkScene';
 
 export function createGame(parent: string): Phaser.Game {
@@ -17,7 +18,9 @@ export function createGame(parent: string): Phaser.Game {
       zoom: Phaser.Scale.MAX_ZOOM,
       autoCenter: Phaser.Scale.CENTER_BOTH,
     },
-    scene: [ParkScene],
+    // 위에서 내려다보는 게임이라 중력은 쓰지 않는다.
+    physics: { default: 'arcade' },
+    scene: [LoadingScene, ParkScene],
   });
 
   const fitZoom = () => game.scale.setZoom(game.scale.getMaxZoom());
