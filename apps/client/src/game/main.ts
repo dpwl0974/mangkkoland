@@ -19,7 +19,8 @@ export function createGame(parent: string): Phaser.Game {
       autoCenter: Phaser.Scale.CENTER_BOTH,
     },
     // 위에서 내려다보는 게임이라 중력은 쓰지 않는다.
-    physics: { default: 'arcade' },
+    // 주사율이 높은 화면에서도 끊겨 보이지 않게 화면을 그릴 때마다 위치를 계산한다.
+    physics: { default: 'arcade', arcade: { fixedStep: false } },
     scene: [LoadingScene, ParkScene],
   });
 
