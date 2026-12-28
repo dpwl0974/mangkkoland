@@ -64,6 +64,8 @@ pnpm dev
 | 명령어 | 설명 |
 |---|---|
 | `pnpm dev` | 클라이언트·서버 동시 실행 |
+| `pnpm lint` | 코드 규칙 검사 (ESLint) |
+| `pnpm format` | 코드 포맷 자동 정리 (Prettier) |
 | `pnpm typecheck` | 전체 타입 검사 |
 | `pnpm --filter @mangkkoland/server db:migrate` | 스키마 변경을 DB에 반영 |
 | `pnpm --filter @mangkkoland/server db:studio` | 브라우저에서 DB 데이터 보기 |
