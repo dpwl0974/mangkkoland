@@ -7,3 +7,6 @@ migrations/
 # 직접 다듬는 문서와 시안
 *.md
 art/
+
+# 맵 (Tiled로 편집)
+*.tmj
