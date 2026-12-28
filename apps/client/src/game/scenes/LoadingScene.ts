@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { dogName } from '@mangkkoland/shared';
 import { GAME_HEIGHT, GAME_WIDTH } from '../constants';
+import { preloadPlayer } from '../entities/Player';
 import { PIXEL_FONT } from '../fonts';
 import { preloadParkMap } from '../maps/parkMap';
 
@@ -43,6 +44,7 @@ export class LoadingScene extends Phaser.Scene {
     this.load.on('loaderror', () => message.setText('불러오지 못했어요. 새로고침해 주세요.'));
 
     preloadParkMap(this);
+    preloadPlayer(this);
   }
 
   create() {

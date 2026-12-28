@@ -3,17 +3,35 @@ import { DEPTH } from '../maps/parkMap';
 
 /** 걷는 속도 (초당 픽셀) */
 const WALK_SPEED = 120;
+/** 1초에 넘기는 걷기 그림 수 */
+const WALK_FPS = 8;
+const TEXTURE_KEY = 'player';
 const WIDTH = 32;
 const HEIGHT = 48;
-const TEXTURE_KEY = 'player-placeholder';
+
+/** 스프라이트시트의 줄 순서. 왼쪽은 옆모습을 뒤집어 쓴다. */
+const ROWS = { down: 0, side: 1, up: 2 } as const;
+const COLUMNS = 3;
+
+type Look = keyof typeof ROWS;
+
+const animKey = (look: Look) => `player-walk-${look}`;
+
+export function preloadPlayer(scene: Phaser.Scene) {
+  scene.load.spritesheet(TEXTURE_KEY, 'assets/sprites/player.png', {
+    frameWidth: WIDTH,
+    frameHeight: HEIGHT,
+  });
+}
 
 /** 사용자가 조종하는 사람. 좌표는 발끝 기준이다. */
 export class Player extends Phaser.Physics.Arcade.Sprite {
   declare body: Phaser.Physics.Arcade.Body;
+  private look: Look = 'down';
 
   constructor(scene: Phaser.Scene, x: number, y: number) {
-    createPlaceholder(scene);
     super(scene, x, y, TEXTURE_KEY);
+    createWalkAnims(scene);
     scene.add.existing(this);
     scene.physics.add.existing(this);
 
@@ -25,23 +43,37 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
   /** 길이가 1 이하인 방향으로 걷는다. */
   walk(direction: Phaser.Math.Vector2) {
     this.setVelocity(direction.x * WALK_SPEED, direction.y * WALK_SPEED);
+
+    if (direction.lengthSq() === 0) {
+      this.anims.stop();
+      this.setFrame(ROWS[this.look] * COLUMNS);
+      return;
+    }
+
+    // 대각선으로 걸을 때는 옆모습을 보여준다.
+    if (direction.x !== 0) {
+      this.look = 'side';
+      this.setFlipX(direction.x < 0);
+    } else {
+      this.look = direction.y < 0 ? 'up' : 'down';
+      this.setFlipX(false);
+    }
+    this.play(animKey(this.look), true);
   }
 }
 
-/** #20에서 스프라이트가 나오기 전까지 쓰는 임시 모습 */
-function createPlaceholder(scene: Phaser.Scene) {
-  if (scene.textures.exists(TEXTURE_KEY)) return;
-  scene.make
-    .graphics()
-    .fillStyle(0x24512f, 0.3)
-    .fillEllipse(WIDTH / 2, HEIGHT - 4, 24, 8)
-    .fillStyle(0x3b2418)
-    .fillRect(8, 20, 16, 26)
-    .fillCircle(WIDTH / 2, 13, 10)
-    .fillStyle(0x5b8def)
-    .fillRect(9, 21, 14, 24)
-    .fillStyle(0xffd9b8)
-    .fillCircle(WIDTH / 2, 13, 9)
-    .generateTexture(TEXTURE_KEY, WIDTH, HEIGHT)
-    .destroy();
+/** 방향마다 왼발 → 서기 → 오른발 → 서기를 반복하는 애니메이션을 만든다. */
+function createWalkAnims(scene: Phaser.Scene) {
+  for (const look of Object.keys(ROWS) as Look[]) {
+    if (scene.anims.exists(animKey(look))) continue;
+    const first = ROWS[look] * COLUMNS;
+    scene.anims.create({
+      key: animKey(look),
+      frames: scene.anims.generateFrameNumbers(TEXTURE_KEY, {
+        frames: [first + 1, first, first + 2, first],
+      }),
+      frameRate: WALK_FPS,
+      repeat: -1,
+    });
+  }
 }
