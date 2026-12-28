@@ -41,7 +41,9 @@ export class ParkScene extends Phaser.Scene {
     checkHealth().then((ok) => {
       // 응답 전에 씬이 꺼졌으면 아무것도 하지 않는다.
       if (!serverStatus.active) return;
-      serverStatus.setText(ok ? '서버 연결됨' : '서버 연결 안 됨').setColor(ok ? '#e6ff9e' : '#ffcdd2');
+      serverStatus
+        .setText(ok ? '서버 연결됨' : '서버 연결 안 됨')
+        .setColor(ok ? '#e6ff9e' : '#ffcdd2');
     });
 
     EventBus.emit('current-scene-ready', this);
